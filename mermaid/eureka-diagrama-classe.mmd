@@ -1,33 +1,34 @@
 classDiagram
+    direction LR
+
     class Usuario {
         +String id
         +String nome
         +String email
         +String senhaHash
         +criarChat()
-        +autenticar()
-    }
-
-    class AutenticacaoEmailSenha {
-        +String email
-        +String senha
-        +validarCredenciais()
-        +gerarSessao()
-    }
-
-    class SessaoUsuario {
-        +String token
-        +Date criadaEm
-        +Date expiraEm
-        +encerrar()
+        +autenticar(senha)
     }
 
     class Chat {
         +String id
+        +String idChatOrigem
         +String titulo
         +Date criadoEm
         +adicionarMensagem()
         +criarBifurcacao()
+    }
+
+    class AgenteChat {
+        +String nome
+        +processarChat()
+    }
+
+    class Sessao {
+        +String token
+        +Date criadaEm
+        +Date expiraEm
+        +encerrar()
     }
 
     class Mensagem {
@@ -37,30 +38,12 @@ classDiagram
         +Date criadaEm
     }
 
-    class BifurcacaoChat {
-        +String id
-        +String motivo
-        +Date criadaEm
-        +apontarParaChatOrigem()
-    }
-
-    class AgenteChat {
-        +String nome
-        +responder()
-        +executarCiclo()
-    }
-
     class CicloAgente {
         +int passoAtual
         +String estado
-        +pensar()
+        +gerarResposta()
         +chamarFerramenta()
-        +gerarSaida()
-    }
-
-    class Pensamento {
-        +String conteudo
-        +Date criadoEm
+        +finalizar()
     }
 
     class ChamadaFerramenta {
@@ -70,28 +53,35 @@ classDiagram
         +executar()
     }
 
-    class ClienteOpenAlex {
+    class Resposta {
+        +String tipo
+        +String conteudo
+        +Date criadoEm
+    }
+
+    class OpenAlex {
         +String urlBase
         +buscarArtigos()
         +buscarAutores()
     }
 
-    class ArtigoPesquisa {
+    class Artigo {
         +String idOpenAlex
         +String titulo
         +String doi
         +int anoPublicacao
     }
 
+    Usuario "1" --> "*" Sessao : inicia
     Usuario "1" --> "*" Chat : possui
-    Usuario "1" --> "*" SessaoUsuario : inicia
-    AutenticacaoEmailSenha --> Usuario : valida
+
     Chat "1" --> "*" Mensagem : armazena
-    Chat "1" --> "*" BifurcacaoChat : origina
-    BifurcacaoChat "*" --> "1" Chat : aponta_para
-    Chat "1" --> "1" AgenteChat : conversa_com
+    Mensagem "1" --> "*" Resposta : contem
+
+    Chat "1" --> "1" AgenteChat : conversa com
     AgenteChat "1" --> "*" CicloAgente : executa
-    CicloAgente "1" --> "*" Pensamento : registra
+    CicloAgente "1" --> "*" Resposta : produz
     CicloAgente "1" --> "*" ChamadaFerramenta : intercala
-    ChamadaFerramenta --> ClienteOpenAlex : chama_diretamente
-    ClienteOpenAlex --> ArtigoPesquisa : retorna
+
+    ChamadaFerramenta --> OpenAlex : chama diretamente
+    OpenAlex --> Artigo : retorna

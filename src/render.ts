@@ -1,19 +1,23 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
 const MERMAID_DIR = resolve("./mermaid");
 const OUT_DIR = resolve("./out");
 
 const MMDC_PATH = resolve("node_modules/@mermaid-js/mermaid-cli/src/cli.js");
+const CHROMIUM_PATHS = ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"];
 
 export interface RenderOptions {
   outputDir?: string;
 }
 
 function runMmdc(args: string[]): void {
+  const browserPath =
+    process.env.PUPPETEER_EXECUTABLE_PATH ?? CHROMIUM_PATHS.find((path) => existsSync(path));
   const result = spawnSync(process.execPath, [MMDC_PATH, ...args], {
     encoding: "utf-8",
+    env: browserPath ? { ...process.env, PUPPETEER_EXECUTABLE_PATH: browserPath } : process.env,
     stdio: ["ignore", "pipe", "pipe"],
   });
 

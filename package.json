@@ -16,12 +16,15 @@
   },
   "devDependencies": {
     "@intellectronica/ruler": "^0.3.38",
-    "@types/bun": "latest",
+    "@types/bun": "^1.0.0",
     "oxfmt": "^0.46.0",
     "oxlint": "^1.61.0",
     "oxlint-tsgolint": "^0.21.1"
   },
   "peerDependencies": {
     "typescript": "^6"
+  },
+  "overrides": {
+    "tinypool": "^2.1.2"
   }
 }
